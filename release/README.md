@@ -20,9 +20,11 @@ pinedra driver.
    - `games/gmloader/launch.sh` + `platform/` — engine launcher (run by
      the above)
    - `games/gmloader/` — the game engine, GL runtime (`mesa/`, with Pinedra's
-     driver), and the game data
+     driver and Pinedra's SDL2, which reads your controller through the core),
+     and the game data
    - `games/gmloader/pinedra-gpu/` — Pinedra GPU's licences (GPL 3 for the core,
-     LGPL 3 for the driver) and `SOURCE.txt`: the exact source both were built from
+     LGPL 3 for the driver), SDL's (zlib), and `SOURCE.txt`: the exact source
+     they were built from
    - `games/gmloader/platform/MiSTer_hybrid` +
      `games/gmloader/platform/hybrid.d/Maldita Castilla.conf` — an alternative
      MiSTer binary and this core's entry for it, used only if you run the setup

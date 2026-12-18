@@ -109,6 +109,16 @@ grep -qF "EGL renderer: %s" <(strings "$ENGINE") \
 # softpipe into a pbuffer nobody scans out, and the screen stays black.
 grep -qF "Pinedra GPU ES2" <(strings "$ES2/mesa/swrast_dri.so") \
     || fail "mesa/swrast_dri.so has no 'Pinedra GPU ES2' -- not the pinedra Gallium driver build"
+# And the SDL must be Pinedra's, of the ES2 era: MiSTer's main grabs every pad and
+# hands it to the core, and only this SDL reads it back ("MiSTer gamepad"). Without
+# it the engine loads MiSTer's /usr/lib SDL, which opens the grabbed pads and gets
+# no input (v0.5.0). "no EGL surface" is the ES2 context code (pinedra-gpu
+# 076df63, 2026-12-16), with which the pad driver also learned the ES2 core's
+# identity; an older Pinedra SDL finds no core there and lists the grabbed pads.
+for s in "MiSTer gamepad" "pinedra: no EGL surface of"; do
+    grep -qF "$s" <(strings "$ES2/mesa/libSDL2-2.0.so.0") \
+        || fail "mesa/libSDL2-2.0.so.0 has no '$s' -- not Pinedra's SDL2 for the ES2 core"
+done
 
 # The hook is a Main_MiSTer build, so "an armhf ELF called MiSTer_hybrid" is
 # satisfied by a STOCK MiSTer renamed -- which would exec fine, show the OSD, and
@@ -149,7 +159,7 @@ cp "$ES2/mesa/"*.so* "$GMDIR/mesa/"
 # Pinedra GPU is GPL 3 (the core) and LGPL 3 (the driver): the licences and the
 # exact source the core and the driver were built from go with them.
 mkdir -p "$GMDIR/pinedra-gpu"
-cp "$ES2/COPYING" "$ES2/COPYING.LESSER" "$ES2/SOURCE.txt" "$ES2/confstr.txt" "$GMDIR/pinedra-gpu/"
+cp "$ES2/COPYING" "$ES2/COPYING.LESSER" "$ES2/SOURCE.txt" "$ES2/confstr.txt" "$ES2/SDL2-LICENSE.txt" "$GMDIR/pinedra-gpu/"
 # libGLES_sw.so is a COPY of the vendored Mesa libGLESv2.so.2, not a separate
 # artifact. The engine dlopens ./libGLES_sw.so as its bundled GLES library, and
 # the only build that works is this Mesa one, whose sole NEEDED is libglapi.so.0
@@ -214,12 +224,14 @@ games/gmloader/libGLES_sw.so
 games/gmloader/maldita-castilla-readme.txt
 games/gmloader/mesa/libEGL.so.1
 games/gmloader/mesa/libGLESv2.so.2
+games/gmloader/mesa/libSDL2-2.0.so.0
 games/gmloader/mesa/libdrm.so.2
 games/gmloader/mesa/libglapi.so.0
 games/gmloader/mesa/swrast_dri.so
 games/gmloader/mygame.apk
 games/gmloader/pinedra-gpu/COPYING
 games/gmloader/pinedra-gpu/COPYING.LESSER
+games/gmloader/pinedra-gpu/SDL2-LICENSE.txt
 games/gmloader/pinedra-gpu/SOURCE.txt
 games/gmloader/pinedra-gpu/confstr.txt
 games/gmloader/saves/game.droid

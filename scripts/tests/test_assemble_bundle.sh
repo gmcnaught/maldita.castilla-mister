@@ -72,12 +72,14 @@ games/gmloader/libGLES_sw.so
 games/gmloader/maldita-castilla-readme.txt
 games/gmloader/mesa/libEGL.so.1
 games/gmloader/mesa/libGLESv2.so.2
+games/gmloader/mesa/libSDL2-2.0.so.0
 games/gmloader/mesa/libdrm.so.2
 games/gmloader/mesa/libglapi.so.0
 games/gmloader/mesa/swrast_dri.so
 games/gmloader/mygame.apk
 games/gmloader/pinedra-gpu/COPYING
 games/gmloader/pinedra-gpu/COPYING.LESSER
+games/gmloader/pinedra-gpu/SDL2-LICENSE.txt
 games/gmloader/pinedra-gpu/SOURCE.txt
 games/gmloader/pinedra-gpu/confstr.txt
 games/gmloader/saves/game.droid

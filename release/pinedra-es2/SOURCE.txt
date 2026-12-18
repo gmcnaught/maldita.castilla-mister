@@ -1,6 +1,7 @@
 Maldita Castilla's core and GL driver since v0.5.0: Pinedra GPU's OpenGL ES 2.0
-profile core, with the core's name set to "Maldita Castilla", and Mesa 21.3.9
-with Pinedra's ES2 Gallium driver. Checked into this repository so a release
+profile core, with the core's name set to "Maldita Castilla", Mesa 21.3.9
+with Pinedra's ES2 Gallium driver, and SDL2 2.30.9 with Pinedra's patch (its
+"MiSTer gamepad": the pads reach the game through the core, since v0.5.1). Checked into this repository so a release
 needs nothing but this checkout; SHA256SUMS pins every file here and
 scripts/release/assemble_bundle.sh refuses other bytes.
 
@@ -29,6 +30,12 @@ FILES
   mesa/libglapi.so.0
   mesa/swrast_dri.so             softpipe + pinedra; GALLIUM_DRIVER=pinedra selects the driver
   mesa/libdrm.so.2               Debian bullseye's, which the MiSTer lacks
+  mesa/libSDL2-2.0.so.0          SDL2 2.30.9 with pinedra-gpu's ports/runtime patch:
+                                 MiSTer's main grabs every pad, and only this SDL
+                                 reads them back from the core ("MiSTer gamepad");
+                                 MiSTer's own /usr/lib SDL opens the grabbed pads
+                                 and the game gets no input (v0.5.0)
+  SDL2-LICENSE.txt               SDL's licence (zlib)
   confstr.txt, confstr.patch     the configuration string, and its change
   COPYING, COPYING.LESSER        GPL 3 (the core), LGPL 3 (the driver)
   timing/                        the core's fitter and timing summaries
@@ -46,9 +53,15 @@ HOW THEY WERE BUILT (2026-12-18)
   (driver/docker/Dockerfile), from Mesa's 21.3.9 release (SHA-256
   91fe6f20339884e37a7c47bfba42fb1cd397512c9ed5ad423de369f047cd8b5c).
 
+  SDL2: pinedra-gpu's ports/runtime/build.sh WORKDIR in the pinedra-arm image
+  (SDL release-2.30.9, c98c4fbff6d8f3016a3ce6685bf8f43433c3efcc, with
+  ports/runtime/sdl2-2.30.9-pinedra.patch, SHA-256
+  337f833e532a9f90431559d1554c501283ead9c8052355f69bd08d20e115edb3); only
+  libSDL2-2.0.so.0 of its output is used.
+
 LICENCES
 
   Pinedra GPU: GPL 3 for the core, LGPL 3 for the driver (pinedra-gpu's
-  NOTICE.md). Mesa: mostly MIT. libdrm: MIT. The release bundle carries
-  COPYING, COPYING.LESSER, this file and confstr.txt in
-  games/gmloader/pinedra-gpu/.
+  NOTICE.md). Mesa: mostly MIT. libdrm: MIT. SDL2: zlib (SDL2-LICENSE.txt).
+  The release bundle carries COPYING, COPYING.LESSER, SDL2-LICENSE.txt, this
+  file and confstr.txt in games/gmloader/pinedra-gpu/.
