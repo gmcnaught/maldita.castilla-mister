@@ -40,11 +40,24 @@ option (no `config.ini` until the player changes it); the 288x216 app surface is
       which master's `GMLOADER_JOY_KEYMAP` covers). Pushed as `feat/egl-present`, gmcnaught/gmloader-next#49 (13de3d3).
       .81: save path through `/tmp/s`, 150 s alive, stage 1, gameplay mean 16.68 ms, p99 19.10. Host tests ok except
       `native-audio-shim-test`, which fails identically on master ae19136.
-- [ ] 3. mister-hybrid-platform: profile `pinedra-es2` (no fabric gate; no `osd_reset`, the ES2 core's
-      CONF_STR has no bit 19 for it).
-- [ ] 4. Standalone: `mister-port.toml` on that profile; MGL `<rbf>` = the bundled ES2 core, setname
-      `Maldita Castilla` (keeps `MiSTer.ini [Maldita Castilla] main=`); `assemble_bundle.sh` ships the RBF,
-      `mesa/`, `libGLES_sw.so`; pins + SHA-256 of the ES2 RBF and libs; upgrade from v0.4.x on .81.
+- [x] 3. mister-hybrid-platform `feat/pinedra-es2-profile` (0c57abf, pushed, no PR yet): profile `pinedra-es2`
+      (core window for reference, no fabric_ctrl role -> no gate/stall watch, no mem_wc); "Maldita Castilla" moves
+      to it from gm-fabric; new `[launch] extra` (snippet run by launch.sh on every start); Maldita example moved.
+      unittest 37/37, render 94/94; launch_lib 69/70 with the same `gate-window change` failure on unmodified main
+      (macOS host).
+- [x] 4. Standalone v0.5.0 (this branch). Core = pinedra-gpu main 7631283, CONF_STR renamed "Maldita Castilla" +
+      `T[25],Reset;` (bit 19 is the ES2 core's CRT flicker filter), seed 4, no negative slack; driver libs from the
+      same commit. Vendored in `release/pinedra-es2/` (SOURCE.txt, SHA256SUMS). Engine: #49 + 016fa3c (logs
+      `EGL renderer:`; `GMLOADER_EGL_RENDERER` makes a mismatch fatal; on a non-ES2 core the driver already fails
+      eglInitialize). `dist/launch-extra.sh` deletes older dated `_Other/MalditaCastilla_*.rbf` (MiSTer lists
+      every dated RBF). release.yml no longer resolves a build-rbf.yml artifact. deploy.py defaults to the ES2 inputs.
+      .81 upgrade test (zip over v0.4.x, main= armed; backup `/media/usb0/maldita-v04-backup-20261218.tgz`): MGL
+      load -> CORENAME "Maldita Castilla", hook "pinedra-es2 ... OSD Reset armed on status bit 25", old RBF removed,
+      `EGL renderer: Pinedra GPU ES2`, ALSA RUNNING, stage 1 via joy scene: 6218 frames mean 16.68 ms, p50 16.70,
+      p99 17.50, max 18.8. OSD Reset itself not pressed (no remote OSD input).
+      Open: update_all DB generator (theypsilon/MultiDatabases_MiSTer `maldita-castilla/generate_db.py`) still
+      requires libtinfo, mem_wc modules and `"blitter": 2`; until it changes, a v0.5.0 release fails its generator
+      and DB users stay on v0.4.2 (no breakage, no upgrade). Upgrade via update_all not yet tested.
 - [x] 4b. Collection's ES2-core launcher support split out of the ports and proposed upstream:
       pinedra-collection/collection#104 (fork `gmcnaught/collection`, branch `es2-core-games`, d91b5eb; worktree
       `../pinedra-collection-es2core`). Tests 11/11 on Linux; public Config builds without new warnings.

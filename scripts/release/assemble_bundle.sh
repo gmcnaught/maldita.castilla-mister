@@ -3,8 +3,10 @@
 # release bundle from a built RBF + engine plus the repo's pinned sources.
 #
 # Usage: assemble_bundle.sh <rbf> <engine> <hook> <out_dir> <version>
-#   rbf      built _Other/MalditaCastilla_YYYYMMDD.rbf
-#   engine   built armhf gmloader binary
+#   rbf      release/pinedra-es2/MalditaCastilla_YYYYMMDD.rbf: Pinedra GPU's ES2
+#            profile core renamed "Maldita Castilla" (release/pinedra-es2/SOURCE.txt)
+#   engine   built armhf gmloader binary, with the EGL present path (gmloader-next
+#            gmloader/mister/present_egl.h)
 #   hook     built armhf MiSTer_hybrid (external/mister-hybrid-platform
 #            device/main-hook/build-hps.sh) -- MiSTer.ini's `main=` target, what
 #            makes the Cores-browser entry start the engine. REQUIRED: releases up
@@ -12,8 +14,11 @@
 #            Cores -> _Other loaded the bitstream and started nothing.
 #
 # The launch path (games/gmloader/launch.sh + platform/, Scripts entries,
-# MiSTer_hybrid + its platform/hybrid.d registry entry, MGL, mem_wc modules) is
-# rendered from mister-port.toml by external/mister-hybrid-platform. Nothing is
+# MiSTer_hybrid + its platform/hybrid.d registry entry, MGL) is rendered from
+# mister-port.toml by external/mister-hybrid-platform. Since v0.5.0 the GL runtime
+# is release/pinedra-es2/mesa/ (Mesa 21.3.9 with Pinedra's ES2 driver) and the
+# engine's gmloader.json is release/gmloader.json; nothing comes from the mfgpu
+# fabric any more. Nothing is
 # staged under linux/: the Downloader refuses that root folder (and screenshots/,
 # savestates/, downloader/) for every database but distribution_mister.
 #   out_dir  output dir (created); zip + sha256sums.txt + bundle/ land here
@@ -32,8 +37,10 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 RBF="$1"; ENGINE="$2"; WRAPPER="$3"; OUT="$4"; VERSION="$5"
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 GAMEDATA="$REPO/release/gamedata"
+ES2="$REPO/release/pinedra-es2"
 
-# The engine and its whole runtime closure (including Mesa) come from gmloader-next.
+# The engine (built from it) and libstdc++ for the runner come from gmloader-next;
+# the GL runtime comes from release/pinedra-es2.
 GMNEXT="$REPO/external/gmloader-next"
 PLAT="$REPO/external/mister-hybrid-platform"
 
@@ -45,6 +52,13 @@ sha() { if command -v sha256sum >/dev/null 2>&1; then sha256sum "$@"; else shasu
 [ -f "$ENGINE" ]  || fail "engine not found: $ENGINE"
 [ -f "$WRAPPER" ] || fail "MiSTer_hybrid not found: $WRAPPER (build it with $PLAT/device/main-hook/build-hps.sh)"
 [ -d "$GAMEDATA" ] || fail "game data not found: $GAMEDATA"
+[ -d "$ES2" ] || fail "ES2 runtime not found: $ES2"
+# Every vendored ES2 file is the one SOURCE.txt describes: the RBF and the driver
+# are built outside CI (Quartus; Mesa with the pinedra driver), so their bytes are
+# pinned here, not rebuilt.
+(cd "$ES2" && sha -c SHA256SUMS >/dev/null) || fail "release/pinedra-es2 does not match its SHA256SUMS"
+cmp -s "$RBF" "$ES2/$(basename "$RBF")" \
+    || fail "RBF $RBF is not the vendored $ES2/$(basename "$RBF")"
 RBF_SIZE=$(wc -c < "$RBF")
 [ "$RBF_SIZE" -ge 1000000 ] || fail "RBF implausibly small ($RBF_SIZE bytes)"
 file "$ENGINE" | grep "ELF 32-bit" | grep -q "ARM" \
@@ -80,6 +94,21 @@ check_glibc_ceiling() {
 }
 check_glibc_ceiling engine  "$ENGINE"
 check_glibc_ceiling wrapper "$WRAPPER"
+# The Mesa libraries too, those that reference glibc at all (libGLESv2.so.2's only
+# NEEDED is libglapi.so.0, so it carries no GLIBC_* version).
+for so in "$ES2"/mesa/*.so*; do
+    grep -qE 'GLIBC_[0-9]' <(strings "$so") && check_glibc_ceiling "$(basename "$so")" "$so"
+done
+
+# The engine must have the EGL present path and the renderer line the launcher's
+# ready_pattern waits for; an mfgpu-only gmloader would start, find no fabric and
+# draw nothing.
+grep -qF "EGL renderer: %s" <(strings "$ENGINE") \
+    || fail "engine has no 'EGL renderer: %s' string -- not a gmloader-next build with the EGL present path"
+# The driver must be Pinedra's: a stock Mesa swrast_dri.so loads, draws with
+# softpipe into a pbuffer nobody scans out, and the screen stays black.
+grep -qF "Pinedra GPU ES2" <(strings "$ES2/mesa/swrast_dri.so") \
+    || fail "mesa/swrast_dri.so has no 'Pinedra GPU ES2' -- not the pinedra Gallium driver build"
 
 # The hook is a Main_MiSTer build, so "an armhf ELF called MiSTer_hybrid" is
 # satisfied by a STOCK MiSTer renamed -- which would exec fine, show the OSD, and
@@ -112,14 +141,15 @@ cp "$RBF" "$BUNDLE/_Other/"
 # predicate and would put a second engine on the fabric control block.
 python3 "$PLAT/tools/mister_platform.py" render "$REPO/mister-port.toml" --out "$BUNDLE" --hook-binary "$WRAPPER" \
     || fail "mister-platform render failed"
-MEMWC_KOS=()
-while IFS= read -r ko; do MEMWC_KOS+=("$ko"); done < <(
-    find "$BUNDLE/games/gmloader/platform/mem_wc" -maxdepth 1 -name 'mem_wc-*.ko' | LC_ALL=C sort)
-[ "${#MEMWC_KOS[@]}" -ge 1 ] \
-    || fail "no platform/mem_wc/mem_wc-*.ko rendered -- the bundle's engine would map DDR strongly-ordered"
 cp "$ENGINE" "$GMDIR/gmloader"; chmod +x "$GMDIR/gmloader"
-cp "$GMNEXT/gmloader.json" "$GMDIR/"
-cp "$GMNEXT/runtime/mesa/"*.so* "$GMDIR/mesa/"
+# blitter 0: the GameMaker runner's GLES2 goes straight to Mesa (GMLOADER_BLITTER=0
+# in the launcher overrides it too; this keeps a hand-started engine the same).
+cp "$REPO/release/gmloader.json" "$GMDIR/"
+cp "$ES2/mesa/"*.so* "$GMDIR/mesa/"
+# Pinedra GPU is GPL 3 (the core) and LGPL 3 (the driver): the licences and the
+# exact source the core and the driver were built from go with them.
+mkdir -p "$GMDIR/pinedra-gpu"
+cp "$ES2/COPYING" "$ES2/COPYING.LESSER" "$ES2/SOURCE.txt" "$ES2/confstr.txt" "$GMDIR/pinedra-gpu/"
 # libGLES_sw.so is a COPY of the vendored Mesa libGLESv2.so.2, not a separate
 # artifact. The engine dlopens ./libGLES_sw.so as its bundled GLES library, and
 # the only build that works is this Mesa one, whose sole NEEDED is libglapi.so.0
@@ -138,12 +168,10 @@ cp "$GMNEXT/runtime/mesa/"*.so* "$GMDIR/mesa/"
 cp "$GMDIR/mesa/libGLESv2.so.2" "$GMDIR/libGLES_sw.so"
 cmp -s "$GMDIR/libGLES_sw.so" "$GMDIR/mesa/libGLESv2.so.2" \
     || fail "libGLES_sw.so must be byte-identical to mesa/libGLESv2.so.2"
-# The static-LLVM swrast_dri.so has libtinfo.so.6 as a direct NEEDED and MiSTer
-# does not ship one. Without it Mesa gets as far as an EGL context and then
-# `MESA-LOADER: failed to open swrast` -> `eglInitialize failed` -> dead engine,
-# so its absence is a silent-black-screen bug, not a degraded mode.
-[ -f "$GMDIR/mesa/libtinfo.so.6" ] \
-    || fail "runtime/mesa is missing libtinfo.so.6 -- swrast_dri.so cannot load without it"
+# v0.4.x's static-LLVM swrast_dri.so needed libtinfo.so.6; the ES2 build has no
+# LLVM (softpipe and pinedra only). Outside mesa/ its libraries NEED only what
+# MiSTer's root filesystem has: libc, libm, libdl, libpthread, libgcc_s,
+# libstdc++.so.6, libz and libexpat (verified on .81, 2026-12-18).
 cp "$GMNEXT/lib/armeabi-v7a/libstdc++.so" "$GMDIR/lib/armeabi-v7a/"
 cp "$REPO/release/APKs-README.txt" "$GMDIR/APKs/README.txt"
 cp "$REPO/release/README.md" "$BUNDLE/README.md"
@@ -175,7 +203,7 @@ games/gmloader/platform/ini_main.sh
 games/gmloader/platform/launch_lib.sh
 games/gmloader/platform/mem_wc_load.sh
 games/gmloader/platform/mister_cores.tsv
-games/gmloader/platform/mister_map_gm_fabric.env
+games/gmloader/platform/mister_map_pinedra_es2.env
 games/gmloader/platform/mister_mem_wc.env
 games/gmloader/APKs/README.txt
 games/gmloader/LICENSE.malditacastilla.txt
@@ -188,22 +216,18 @@ games/gmloader/mesa/libEGL.so.1
 games/gmloader/mesa/libGLESv2.so.2
 games/gmloader/mesa/libdrm.so.2
 games/gmloader/mesa/libglapi.so.0
-games/gmloader/mesa/libtinfo.so.6
 games/gmloader/mesa/swrast_dri.so
 games/gmloader/mygame.apk
+games/gmloader/pinedra-gpu/COPYING
+games/gmloader/pinedra-gpu/COPYING.LESSER
+games/gmloader/pinedra-gpu/SOURCE.txt
+games/gmloader/pinedra-gpu/confstr.txt
 games/gmloader/saves/game.droid
 games/gmloader/saves/options.ini
 EOF
 )
-# The module objects are the one part of the manifest that is not a fixed list:
-# it grows a line per MiSTer kernel we have a prebuilt for. Derived from the
-# same glob that staged them, so an object added to prebuilt/ ships and is
-# accounted for without touching this list, while anything else appearing in
-# the tree still fails the comparison.
-for ko in "${MEMWC_KOS[@]}"; do
-    EXPECTED="$EXPECTED
-games/gmloader/platform/mem_wc/$(basename "$ko")"
-done
+# No platform/mem_wc/: the pinedra-es2 profile has no write-combining window (the
+# driver maps the core itself), so the manifest is a fixed list again.
 ACTUAL=$(cd "$BUNDLE" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
 if [ "$ACTUAL" != "$(printf '%s\n' "$EXPECTED" | LC_ALL=C sort)" ]; then
     echo "--- expected ---" >&2; printf '%s\n' "$EXPECTED" | LC_ALL=C sort >&2

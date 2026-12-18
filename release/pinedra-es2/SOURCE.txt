@@ -1,0 +1,54 @@
+Maldita Castilla's core and GL driver since v0.5.0: Pinedra GPU's OpenGL ES 2.0
+profile core, with the core's name set to "Maldita Castilla", and Mesa 21.3.9
+with Pinedra's ES2 Gallium driver. Checked into this repository so a release
+needs nothing but this checkout; SHA256SUMS pins every file here and
+scripts/release/assemble_bundle.sh refuses other bytes.
+
+SOURCE
+
+  pinedra-gpu https://github.com/catallo/pinedra-gpu @ 7631283bee870ef640c00975ebdc44dfcf506790 (main, 2026-12-18)
+  pinedra-gpu change: confstr.patch (fpga/confstr/pinedra.txt; result in confstr.txt)
+
+  The only change to that tree is the core's configuration string (the core's
+  name and OSD lines, hps_io's CONF_STR):
+
+    - its name "Pinedra" becomes "Maldita Castilla", so /tmp/CORENAME, the
+      MiSTer.ini section, the OSD settings file and the controller maps stay
+      those of the install before v0.5.0;
+    - "T[25],Reset;" is added: the main= hook (mister-port.toml osd_reset = 25)
+      restarts the game on its pulse, as status bit 19 did on the fabric core.
+      Bit 19 is this core's CRT flicker filter; bits 7..62 are left to programs.
+
+  Nothing in the core reads either: no RTL changed.
+
+FILES
+
+  MalditaCastilla_20261218.rbf   the core
+  mesa/libEGL.so.1               Mesa 21.3.9 with the pinedra driver
+  mesa/libGLESv2.so.2            (gmloader loads it as games/gmloader/libGLES_sw.so too)
+  mesa/libglapi.so.0
+  mesa/swrast_dri.so             softpipe + pinedra; GALLIUM_DRIVER=pinedra selects the driver
+  mesa/libdrm.so.2               Debian bullseye's, which the MiSTer lacks
+  confstr.txt, confstr.patch     the configuration string, and its change
+  COPYING, COPYING.LESSER        GPL 3 (the core), LGPL 3 (the driver)
+  timing/                        the core's fitter and timing summaries
+
+HOW THEY WERE BUILT (2026-12-18)
+
+  Core: pinedra-gpu's full core with the ES2 profile (fpga/own/files_es2.qip and
+  the Verilog macro PND_ES2=1, as fpga/own/build.sh does when Pinedra.qsf sets
+  it), its own seed 4, Quartus Prime Lite 17.0.2 Build 602, then quartus_asm.
+  Timing: no negative slack in any corner (timing/Pinedra.sta.summary; worst
+  0.030 ns, hold). Seeds 1 and 2 of the same tree missed by 0.043 and 0.114 ns
+  and were not used.
+
+  Driver: driver/es2/build.sh WORKDIR arm in the pinedra-arm image
+  (driver/docker/Dockerfile), from Mesa's 21.3.9 release (SHA-256
+  91fe6f20339884e37a7c47bfba42fb1cd397512c9ed5ad423de369f047cd8b5c).
+
+LICENCES
+
+  Pinedra GPU: GPL 3 for the core, LGPL 3 for the driver (pinedra-gpu's
+  NOTICE.md). Mesa: mostly MIT. libdrm: MIT. The release bundle carries
+  COPYING, COPYING.LESSER, this file and confstr.txt in
+  games/gmloader/pinedra-gpu/.

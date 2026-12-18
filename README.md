@@ -1,17 +1,21 @@
 # Maldita Castilla for MiSTer FPGA
 
 A MiSTer FPGA port of *Maldita Castilla*, running the original GameMaker game
-through a GameMaker loader with an FPGA-accelerated blitter doing the
-rasterisation.
+through a GameMaker loader. Since v0.5.0 it draws on [Pinedra
+GPU](https://github.com/catallo/pinedra-gpu)'s OpenGL ES 2.0 profile core,
+through Mesa's pinedra driver; releases before it drew with this repository's
+own blitter fabric (`fpga/`).
 
 ## What is in this repository
 
 | path | what it is |
 |---|---|
-| `fpga/` | the MiSTer core — Quartus project, RTL, and the blitter fabric |
+| `release/pinedra-es2/` | the shipped core and GL driver: Pinedra GPU's ES2 core renamed "Maldita Castilla", Mesa with the pinedra driver (`SOURCE.txt`) |
+| `fpga/` | the blitter fabric core that releases up to v0.4.x shipped (no longer in the release) |
 | `mister-port.toml` | launcher, Scripts entries, main= registry entry — rendered by the platform |
-| `external/mister-hybrid-platform` | submodule: shared launcher (`launch_lib.sh`), `MiSTer_hybrid` main= hook, mem_wc |
+| `external/mister-hybrid-platform` | submodule: shared launcher (`launch_lib.sh`), `MiSTer_hybrid` main= hook |
 | `dist/scripts-extra.sh` | clean-up of pre-platform files, run by the Scripts entry |
+| `dist/launch-extra.sh` | removes older dated `_Other/MalditaCastilla_*.rbf` cores, run on every start |
 | `external/gmloader-next` | submodule: the gmloader engine and its MiSTer port |
 | `deploy.py` | deploy to a device, with provenance gates |
 | `scripts/` | bench, diagnostic and release tooling |
@@ -37,18 +41,18 @@ tagged `v*` release publishes:
 
 1. Download the `.zip` and extract it over the root of your MiSTer SD card
    (`/media/fat/`). It adds:
-   - `_Other/MalditaCastilla_YYYYMMDD.rbf` — the FPGA core
+   - `_Other/MalditaCastilla_YYYYMMDD.rbf` — the core (Pinedra GPU's ES2 core)
+   - `_Other/Maldita Castilla.mgl` — the Cores entry, which loads the newest dated core
    - `Scripts/MalditaCastilla.sh` — the Scripts-menu launcher
    - `Scripts/MalditaCastilla_CoresMenu.sh` — optional: make the Cores entry start the game
-   - `games/gmloader/launch.sh` + `platform/` — the engine launcher it runs,
-     and the optional write-combining DDR mapping (`platform/mem_wc/`, used only
-     when an object matches the device's `uname -r`, ~10× on uploads to the fabric)
+   - `games/gmloader/launch.sh` + `platform/` — the engine launcher it runs
    - `games/gmloader/platform/MiSTer_hybrid` +
      `games/gmloader/platform/hybrid.d/Maldita Castilla.conf` — the `main=`
      binary used by the CoresMenu option, and this core's entry for it
      (nothing is installed under `linux/`)
-   - `games/gmloader/` — the engine, its GL runtime, and the game data
-     (`mygame.apk`, `saves/game.droid`, `saves/options.ini`)
+   - `games/gmloader/` — the engine, its GL runtime (`mesa/`, with Pinedra's
+     driver), the game data (`mygame.apk`, `saves/game.droid`, `saves/options.ini`)
+     and Pinedra GPU's licences and source note (`pinedra-gpu/`)
 2. Verify the copy against `sha256sums.txt` — FAT filesystems can silently
    truncate files on an interrupted copy, and a truncated `game.droid` shows up
    as a black screen with no other symptom.
@@ -85,14 +89,24 @@ option, run **Scripts → MalditaCastilla** once (or re-run
 the old `linux/hybrid.d` entry, and deletes `/media/fat/linux/MiSTer_hybrid` once
 no `MiSTer.ini` section uses it.
 
-To update an existing install, copy just the release's `.rbf` into `_Other/`
-(replacing the old one) if the engine has not changed; otherwise re-extract the
-full zip.
+**Upgrading to v0.5.0 (Pinedra GPU):** extract the zip over `/media/fat/` as
+before, or let update_all do it. Every path stays where it was — the core's
+name, `_Other/Maldita Castilla.mgl`, `games/gmloader/`, the `main=` line in
+`MiSTer.ini` and both Scripts entries — so nothing needs turning on again. The
+older `_Other/MalditaCastilla_YYYYMMDD.rbf` (the fabric core) cannot run the new
+engine; the launcher deletes it on the first start, and update_all removes it
+itself. Files only the fabric used stay behind harmlessly after a zip upgrade
+(`games/gmloader/mesa/libtinfo.so.6`, `platform/mem_wc/`,
+`platform/mister_map_gm_fabric.env`). The OSD's **Reset** still restarts the
+game; the core's other OSD lines are Pinedra's (video and CRT settings).
 
-The released bitstream is **not** rebuilt at tag time. It is the artifact from
-the gated `build-rbf.yml` run whose `fpga/` tree matches the tag — the same
-bitstream that was validated on hardware. Every release records that provenance
-(source commits, `fpga/` tree hash, CI run id) in its notes.
+To update an existing install, re-extract the full zip: since v0.5.0 the core
+and the engine's GL driver are one pair, so the `.rbf` alone is not an update.
+
+The released core is **not** built at tag time. It is the compile vendored in
+`release/pinedra-es2/` (pinned by its `SHA256SUMS`; `SOURCE.txt` names the
+pinedra-gpu commit, the one change to it — the core's name and a Reset line in
+its OSD string — and the timing result), the same bytes validated on hardware.
 
 ## Building
 

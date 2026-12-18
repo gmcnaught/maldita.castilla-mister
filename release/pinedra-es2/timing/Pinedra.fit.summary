@@ -1,0 +1,20 @@
+Fitter Status : Successful - Fri Dec 18 12:32:19 2026
+Quartus Prime Version : 17.0.2 Build 602 07/19/2017 SJ Lite Edition
+Revision Name : Pinedra
+Top-level Entity Name : pinedra_top
+Family : Cyclone V
+Device : 5CSEBA6U23I7
+Timing Models : Final
+Logic utilization (in ALMs) : 36,272 / 41,910 ( 87 % )
+Total registers : 63205
+Total pins : 145 / 314 ( 46 % )
+Total virtual pins : 0
+Total block memory bits : 2,261,354 / 5,662,720 ( 40 % )
+Total RAM Blocks : 483 / 553 ( 87 % )
+Total DSP Blocks : 98 / 112 ( 88 % )
+Total HSSI RX PCSs : 0
+Total HSSI PMA RX Deserializers : 0
+Total HSSI TX PCSs : 0
+Total HSSI PMA TX Serializers : 0
+Total PLLs : 3 / 6 ( 50 % )
+Total DLLs : 0 / 4 ( 0 % )

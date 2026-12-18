@@ -1,0 +1,485 @@
+------------------------------------------------------------
+TimeQuest Timing Analyzer Summary
+------------------------------------------------------------
+
+Type  : Slow 1100mV 100C Model Setup 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.127
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.524
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 1.387
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.552
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.721
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'clk1_50'
+Slack : 5.331
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'clk2_50'
+Slack : 12.919
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Setup 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 29.045
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.085
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.246
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.253
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.257
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 0.269
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 0.333
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'clk1_50'
+Slack : 0.347
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Hold 'clk2_50'
+Slack : 0.421
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Recovery 'clk1_50'
+Slack : 17.002
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Removal 'clk1_50'
+Slack : 1.208
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|fpll_0|fpll|vcoph[0]'
+Slack : 1.122
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.196
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.666
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 1.949
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.561
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 3.590
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.203
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'clk2_50'
+Slack : 9.207
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'clk1_50'
+Slack : 9.210
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'clk3_50'
+Slack : 9.730
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.574
+TNS   : 0.000
+
+Type  : Slow 1100mV 100C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 19.383
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.285
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.704
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 1.262
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.977
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.711
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'clk1_50'
+Slack : 5.251
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'clk2_50'
+Slack : 13.138
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Setup 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 29.478
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.040
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.189
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.242
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.246
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 0.258
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 0.323
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'clk1_50'
+Slack : 0.331
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Hold 'clk2_50'
+Slack : 0.399
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Recovery 'clk1_50'
+Slack : 17.001
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Removal 'clk1_50'
+Slack : 1.127
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|fpll_0|fpll|vcoph[0]'
+Slack : 1.122
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.196
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.666
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 1.924
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.540
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 3.577
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.219
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'clk2_50'
+Slack : 9.313
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'clk1_50'
+Slack : 9.326
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'clk3_50'
+Slack : 9.754
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.551
+TNS   : 0.000
+
+Type  : Slow 1100mV -40C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 19.394
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 2.454
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 4.655
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 5.739
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 6.214
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 6.869
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'clk1_50'
+Slack : 11.452
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'clk2_50'
+Slack : 16.046
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Setup 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 33.703
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.071
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.130
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.133
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.136
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 0.144
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 0.178
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'clk2_50'
+Slack : 0.179
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Hold 'clk1_50'
+Slack : 0.180
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Recovery 'clk1_50'
+Slack : 18.478
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Removal 'clk1_50'
+Slack : 0.582
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|fpll_0|fpll|vcoph[0]'
+Slack : 1.122
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.196
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.666
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 2.249
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.874
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 3.901
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.578
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'clk2_50'
+Slack : 9.135
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'clk1_50'
+Slack : 9.139
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'clk3_50'
+Slack : 9.347
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.885
+TNS   : 0.000
+
+Type  : Fast 1100mV 100C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 19.865
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 3.062
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 5.519
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 6.255
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 6.906
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 7.419
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'clk1_50'
+Slack : 12.336
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'clk2_50'
+Slack : 16.635
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Setup 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 34.871
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.030
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 0.109
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.118
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 0.119
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 0.124
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 0.156
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'clk1_50'
+Slack : 0.158
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Hold 'clk2_50'
+Slack : 0.166
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Recovery 'clk1_50'
+Slack : 18.649
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Removal 'clk1_50'
+Slack : 0.500
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|fpll_0|fpll|vcoph[0]'
+Slack : 1.122
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.196
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~FRACTIONAL_PLL|vcoph[0]'
+Slack : 1.666
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_hpll|altera_pll_i|cyclonev_pll|counter[0].output_counter|divclk'
+Slack : 2.255
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 3.884
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_hps|fpga_interfaces|clocks_resets|h2f_user0_clk'
+Slack : 3.903
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_hps|fpga_interfaces|peripheral_spim0|sclk_out'
+Slack : 4.566
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'clk2_50'
+Slack : 9.077
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'clk1_50'
+Slack : 9.079
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'clk3_50'
+Slack : 9.274
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_pll|altera_pll_i|general[1].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 18.892
+TNS   : 0.000
+
+Type  : Fast 1100mV -40C Model Minimum Pulse Width 'u_apll|altera_pll_i|general[0].gpll~PLL_OUTPUT_COUNTER|divclk'
+Slack : 19.874
+TNS   : 0.000
+
+------------------------------------------------------------

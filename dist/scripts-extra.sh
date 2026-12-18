@@ -16,6 +16,16 @@ if [ -d "$OLD" ]; then
 	[ -d "$OLD" ] && echo "launcher: kept $OLD (it holds files this release did not install)"
 fi
 [ -f "$GAMEDIR/_handler.sh" ] && rm -f "$GAMEDIR/_handler.sh" && echo "launcher: removed $GAMEDIR/_handler.sh"
+
+# v0.5.0: the older dated fabric RBFs (dist/launch-extra.sh, which launch.sh runs on
+# every start; repeated here so a Scripts start loads the right core the first time).
+mc_keep=""
+for f in /media/fat/_Other/MalditaCastilla_*.rbf; do [ -f "$f" ] && mc_keep=$f; done
+if [ -n "$mc_keep" ]; then
+	for f in /media/fat/_Other/MalditaCastilla_*.rbf; do
+		[ "$f" = "$mc_keep" ] || { rm -f "$f" && echo "launcher: removed the older core $f (this release runs on ${mc_keep##*/})"; }
+	done
+fi
 # The Downloader cannot edit MiSTer.ini, so a database install has no main= line
 # until this entry runs (as for Solarus). Turn main= on for [Maldita Castilla]
 # unless the section already has a main= line: active (the stand-in migration
