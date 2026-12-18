@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """
-Deploy the Maldita Castilla MiSTer port (gmloader engine + FPGA fabric core) to a
+Deploy the Maldita Castilla MiSTer port (gmloader engine + its core) to a
 running MiSTer over SSH.
+
+SINCE v0.5.0 (2026-12-18) the core is Pinedra GPU's ES2 profile core and the GL
+runtime is Mesa with the pinedra driver, both vendored in release/pinedra-es2/
+(SOURCE.txt, pinned by SHA256SUMS). By default this script ships THOSE: the RBF
+release/pinedra-es2/MalditaCastilla_*.rbf, mesa/ + libGLES_sw.so from
+release/pinedra-es2/mesa, and release/gmloader.json (blitter 0). The fabric RBF
+flow described below (--fetch-rbf, _Other/, the provenance sidecar) is kept for
+work on fpga/ only: the launcher rendered from mister-port.toml is the ES2 one,
+so a fabric RBF needs a fabric engine environment by hand.
 
 Modeled on solarus-mister/deploy.py — plain ssh/scp (the device is SSH-key-authed,
 so `ssh root@<HOST>` needs no password), sha1-verified transfers (FAT can leave a
@@ -178,7 +187,7 @@ HOOK_PATH = f"{GAMEDIR}/platform/MiSTer_hybrid"
 # Platform v0.3.x shared hook + registry; deploy.py migrates off them.
 LEGACY_HOOK = "/media/fat/linux/MiSTer_hybrid"
 LEGACY_REGISTRY = "/media/fat/linux/hybrid.d"
-JSON_DEFAULT    = GMNEXT / "games/gmloader/gmloader.json"
+JSON_DEFAULT    = REPO / "release/gmloader.json"   # v0.5.0+: blitter 0 (was gmloader-next's, blitter 2)
 # The game data is checked in (release/gamedata/, see its SOURCE.txt), so a
 # fresh clone can deploy without a PortMaster-New checkout beside it.
 GAMEDATA        = REPO / "release/gamedata"
@@ -186,6 +195,10 @@ APK_DEFAULT     = GAMEDATA / "mygame.apk"
 DROID_DEFAULT   = GAMEDATA / "game.droid"
 OPTIONS_DEFAULT = GAMEDATA / "options.ini"
 RBF_GLOB        = str(REPO / "_Other" / "MalditaCastilla_*.rbf")
+# v0.5.0+: the shipped core and GL runtime (release/pinedra-es2/SOURCE.txt).
+ES2_DIR         = REPO / "release/pinedra-es2"
+ES2_RBF_GLOB    = str(ES2_DIR / "MalditaCastilla_*.rbf")
+ES2_JSON        = REPO / "release/gmloader.json"
 
 
 # ── Provenance gate ────────────────────────────────────────────────────────────
@@ -355,6 +368,20 @@ def check_rbf_provenance(rbf, force):
         note = f"verified (built at {meta.get('commit')}, fpga/ unchanged since)"
     return {"commit": meta.get("commit"), "sha1": actual[:12],
             "ci_run_id": meta.get("ci_run_id"), "note": note}
+
+
+def check_es2_rbf(rbf):
+    """The vendored ES2 core: its bytes must be the ones SHA256SUMS pins."""
+    sums = {}
+    for line in (ES2_DIR / "SHA256SUMS").read_text().splitlines():
+        h, name = line.split(None, 1)
+        sums[name.strip()] = h
+    want = sums.get(rbf.name)
+    got = hashlib.sha256(rbf.read_bytes()).hexdigest()
+    if want != got:
+        raise SystemExit(f"FATAL: {rbf} is not the core release/pinedra-es2/SHA256SUMS pins")
+    return {"commit": "release/pinedra-es2 (SOURCE.txt)", "sha1": sha1_of(rbf)[:12],
+            "note": "verified against SHA256SUMS"}
 
 
 def check_engine_freshness(engine, force):
@@ -581,18 +608,16 @@ def main():
             if not rbf.exists():
                 sys.exit(f"MISSING: --rbf {rbf}")
         else:
-            # Prefer a PROVENANCED rbf over merely the lexicographically-last one:
-            # sorted()[-1] is what let a stale same-named file win before.
-            cands = [Path(p) for p in sorted(glob.glob(RBF_GLOB))]
-            provenanced = [p for p in cands if sidecar_for(p).exists()]
-            pick = provenanced or cands
-            if pick:
-                rbf = pick[-1]
-            else:
-                print("note: no local _Other/MalditaCastilla_*.rbf — skipping RBF.\n"
-                      "      fetch the one matching HEAD with: ./deploy.py --fetch-rbf")
+            # v0.5.0+: the vendored ES2 core, the one the release ships.
+            es2 = sorted(glob.glob(ES2_RBF_GLOB))
+            if len(es2) != 1:
+                sys.exit(f"FATAL: expected one {ES2_RBF_GLOB}, found {len(es2)}")
+            rbf = Path(es2[0])
     if rbf is not None:
-        rbf_info = check_rbf_provenance(rbf, args.force)
+        if rbf.parent.resolve() == ES2_DIR.resolve():
+            rbf_info = check_es2_rbf(rbf)
+        else:
+            rbf_info = check_rbf_provenance(rbf, args.force)
     engine_info = None if args.no_engine else check_engine_freshness(engine, args.force)
 
     runtime = None
@@ -601,6 +626,9 @@ def main():
         if not runtime.is_dir():
             print(f"MISSING: --with-runtime dir {runtime}", file=sys.stderr)
             sys.exit(1)
+    elif not args.engine_only:
+        # v0.5.0+: the ES2 runtime is vendored, so it ships with every deploy.
+        runtime = ES2_DIR
 
     # ── Pair summary — printed BEFORE anything touches the device ─────────────
     # The two halves have no runtime handshake, so this is the only place the
@@ -674,7 +702,11 @@ def main():
     if runtime:
         print(f"\n-- Uploading GL runtime from {runtime} --")
         libgles = runtime / "libGLES_sw.so"
+        if runtime == ES2_DIR:
+            libgles = ES2_DIR / "mesa/libGLESv2.so.2"    # libGLES_sw.so IS libGLESv2.so.2
         libstdcpp = runtime / "lib/armeabi-v7a/libstdc++.so"
+        if not libstdcpp.exists():
+            libstdcpp = GMNEXT / "lib/armeabi-v7a/libstdc++.so"
         mesadir = runtime / "mesa"
         if libgles.exists():
             scp_verified(host, libgles, f"{GAMEDIR}/libGLES_sw.so")
@@ -704,14 +736,10 @@ def main():
                   "ls -la /media/fat/_Other/MalditaCastilla_*.rbf 2>/dev/null")
     print(r.stdout)
 
-    print("Done. Load the Maldita Castilla core from the MiSTer menu, then run the engine.\n"
-          "IMPORTANT: the fabric path needs BOTH env vars — GMLOADER_BLITTER=2 turns the\n"
-          "blitter/RasterBackend on (level 2 = blitter owns rendering), GMLOADER_RASTER=mfgpu\n"
-          "selects the fabric backend. With BLITTER unset the engine paints the dead 0x3A DDR\n"
-          "buffer this core no longer scans out (black). Verify with `busybox devmem 0x3B000000`\n"
-          "climbing while it runs:\n"
-          f"  ssh {USER}@{host} 'cd {GAMEDIR} && GMLOADER_BLITTER=2 GMLOADER_RASTER=mfgpu \\\n"
-          f"    LD_LIBRARY_PATH={GAMEDIR}/mesa:{GAMEDIR} ./gmloader -c gmloader.json'")
+    print("Done. Load _Other/Maldita Castilla.mgl from the MiSTer menu (or\n"
+          f"  ssh {USER}@{host} 'echo \"load_core /media/fat/_Other/Maldita Castilla.mgl\" > /dev/MiSTer_cmd')\n"
+          "and the main= hook starts the engine. maldita.log should say\n"
+          "'EGL renderer: Pinedra GPU ES2'.")
 
 
 if __name__ == "__main__":

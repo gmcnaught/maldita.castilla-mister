@@ -1,8 +1,9 @@
 # Maldita Castilla for MiSTer
 
-FPGA-accelerated port of Locomalito's Maldita Castilla to the MiSTer
-(DE10-Nano): a GameMaker loader (gmloader) on the ARM HPS drives a custom
-FPGA blitter core.
+Port of Locomalito's Maldita Castilla to the MiSTer (DE10-Nano): a GameMaker
+loader (gmloader) on the ARM HPS draws through OpenGL ES 2.0 on [Pinedra
+GPU](https://github.com/catallo/pinedra-gpu)'s ES2 profile core, with Mesa's
+pinedra driver.
 
 **The game is included.** Extract, launch, play.
 
@@ -10,14 +11,18 @@ FPGA blitter core.
 
 1. Extract this zip over the root of your MiSTer SD card (`/media/fat/`).
    It adds:
-   - `_Other/MalditaCastilla_YYYYMMDD.rbf` — the FPGA core
+   - `_Other/MalditaCastilla_YYYYMMDD.rbf` — the core (Pinedra GPU's ES2 core,
+     named "Maldita Castilla")
+   - `_Other/Maldita Castilla.mgl` — the Cores entry; it loads the newest core above
    - `Scripts/MalditaCastilla.sh` — **the launcher: this is how you start it**
    - `Scripts/MalditaCastilla_CoresMenu.sh` — optional one-off setup, so the
      Cores browser can start the game too (see below)
    - `games/gmloader/launch.sh` + `platform/` — engine launcher (run by
-     the above) and an optional kernel module (`platform/mem_wc/`) that makes
-     the engine's uploads to the FPGA ~10× faster (see below)
-   - `games/gmloader/` — the game engine, GL runtime, and the game data
+     the above)
+   - `games/gmloader/` — the game engine, GL runtime (`mesa/`, with Pinedra's
+     driver), and the game data
+   - `games/gmloader/pinedra-gpu/` — Pinedra GPU's licences (GPL 3 for the core,
+     LGPL 3 for the driver) and `SOURCE.txt`: the exact source both were built from
    - `games/gmloader/platform/MiSTer_hybrid` +
      `games/gmloader/platform/hybrid.d/Maldita Castilla.conf` — an alternative
      MiSTer binary and this core's entry for it, used only if you run the setup
@@ -46,8 +51,8 @@ from the public PortMaster port
 | `games/gmloader/LICENSE.malditacastilla.txt` | the CC BY-NC-ND 4.0 licence text, as shipped with the game |
 | `games/gmloader/maldita-castilla-readme.txt` | Locomalito's own readme and credits |
 
-The FPGA blitter changes how those files are *rendered* at run time; it does
-not alter them, and no modified version of the game is distributed here.
+The engine and the GPU change how those files are *rendered* at run time;
+they do not alter them, and no modified version of the game is distributed here.
 
 This release is free. **NonCommercial**: if you mirror or repackage it, that
 must stay non-commercial too. If you enjoy the game, support Locomalito at
@@ -58,14 +63,27 @@ must stay non-commercial too. If you enjoy the game, support Locomalito at
 not cover — gmloader needs the runner to run the game, and it is included on
 the same footing as the public PortMaster port it comes from.
 
-The core, the engine and the blitter fabric are separate works under their own
-licences; see the project repository.
+The core, the GL driver and the engine are separate works under their own
+licences: Pinedra GPU's are in `games/gmloader/pinedra-gpu/`; the engine's are
+in the project repository.
 
 ## Updating an existing install
 
 Extracting over an existing install overwrites `games/gmloader/saves/game.droid`
 and `options.ini` with identical bytes. Your save files have different names and
 are not touched.
+
+**From v0.4.x (the FPGA blitter core) to v0.5.0 (Pinedra GPU).** Extract over
+the old install as usual. Every path, the core's name, the `MiSTer.ini` line
+(if you turned on the Cores option) and both Scripts entries stay as they were,
+so nothing needs setting up again. The old `_Other/MalditaCastilla_YYYYMMDD.rbf`
+cannot run this engine: the launcher deletes it on the first start (update_all
+removes it itself). Load the game from **Cores → `_Other` → Maldita Castilla**
+or **Scripts → MalditaCastilla**. A few files only the old core used stay behind
+harmlessly (`games/gmloader/mesa/libtinfo.so.6`, `games/gmloader/platform/mem_wc/`,
+`games/gmloader/platform/mister_map_gm_fabric.env`); delete them if you like.
+The core's OSD now has Pinedra's video and CRT settings; **Reset** still restarts
+the game.
 
 ## How to launch it
 
@@ -91,7 +109,7 @@ own menu.
 ### Optional: starting the game from the Cores browser
 
 Run **Scripts → MalditaCastilla_CoresMenu** once. After that, selecting
-`MalditaCastilla_*.rbf` from **Cores → `_Other`** loads the core *and* starts
+**Maldita Castilla** from **Cores → `_Other`** loads the core *and* starts
 the game. Run the same entry again to undo it. It takes effect on the next core
 load; no reboot.
 
@@ -145,31 +163,12 @@ then the old binary keeps working as before.
 
 Two notes if you armed it:
 
-- Each release ships its core under a build-stamped name. When you update, an
-  older `_Other/MalditaCastilla_*.rbf` is still listed and still launchable —
-  delete the old ones so you cannot pick a stale core with a current engine.
+- Each release ships its core under a build-stamped name. The launcher deletes
+  older `_Other/MalditaCastilla_*.rbf` files on its next start, so a stale core
+  is not left in the list next to a current engine.
 - The OSD you get after the handoff is that build of MiSTer, not the one your
   SD card boots. If your MiSTer install is much newer or older, prefer
   **Scripts → MalditaCastilla**.
-
-## The `mem_wc` module (optional, and safe to ignore)
-
-`games/gmloader/platform/` contains a small kernel module and a loader
-script that `launch.sh` sources before starting the engine. All it does is let the
-engine map the FPGA's command rings and texture heap **write-combining**
-instead of strongly-ordered — measured on a DE10-Nano, `memcpy` into that
-window goes from 80 MB/s to 814 MB/s.
-
-Nothing about it is required. The module is built out-of-tree per MiSTer
-kernel, so one object ships per kernel under that kernel's name
-(`mem_wc-5.15.1-MiSTer.ko`, `mem_wc-6.18.38-MiSTer.ko`) and the loader only
-uses the one that matches your `uname -r`. On any other kernel
-nothing is loaded and the engine uses the ordinary mapping — you lose frame
-rate, not the game. The loader also leaves a `mem_wc` module alone if another
-core already loaded one. Which of those happened is the `mem_wc:` line in
-`/media/fat/logs/MalditaCastilla/maldita.log`.
-
-To opt out entirely, delete the two files, or set `GMLOADER_NO_WC=1`.
 
 ## Troubleshooting
 
@@ -177,8 +176,14 @@ Manual launch over SSH (for debugging only — never run two engine
 instances at once):
 
     cd /media/fat/games/gmloader
-    export LD_LIBRARY_PATH=/media/fat/games/gmloader/mesa:/media/fat/games/gmloader
+    D=/media/fat/games/gmloader
+    export LD_LIBRARY_PATH=$D/mesa:$D LIBGL_DRIVERS_PATH=$D/mesa EGL_PLATFORM=surfaceless \
+           LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=pinedra GMLOADER_PRESENT=egl GMLOADER_BLITTER=0
     ./gmloader -c gmloader.json
+
+The core must be loaded first. The log says `EGL renderer: Pinedra GPU ES2`
+when the game draws on it; `pinedra: no core of the ES2 profile` means another
+core is loaded.
 
 Verify file integrity against `sha256sums.txt` from the GitHub Release —
 FAT can truncate files on interrupted copies, and a truncated `game.droid` is

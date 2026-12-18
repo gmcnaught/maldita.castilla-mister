@@ -8,13 +8,19 @@
 # mygame.apk, saves/, mesa/) stays in games/gmloader, which now also holds the
 # launcher. The pre-platform launcher dir games/Maldita Castilla is removed by
 # dist/scripts-extra.sh.
+#
+# Since v0.5.0 the core is Pinedra GPU's OpenGL ES 2.0 profile core, renamed
+# "Maldita Castilla" (release/pinedra-es2/SOURCE.txt), and the engine draws
+# through EGL/GLES2 and Mesa's pinedra driver (games/gmloader/mesa/) instead of
+# the mfgpu fabric. Every path above is unchanged, so a v0.4.x install upgrades
+# in place; dist/launch-extra.sh removes the older dated fabric RBFs.
 [port]
 name     = "MalditaCastilla"          # logs/MalditaCastilla, Scripts/MalditaCastilla*.sh, RBF prefix
 title    = "Maldita Castilla"
 corename = "Maldita Castilla"
 gamedir  = "gmloader"
 mgl      = "Maldita Castilla"
-profile  = "gm-fabric"
+profile  = "pinedra-es2"
 engine   = "gmloader"
 
 [launch]
@@ -22,11 +28,15 @@ process       = "gmloader"
 # nice -10: the old launcher ran the engine at -10 whenever it isolated the CPUs.
 command       = ["nice", "-n", "-10", "./gmloader", "-c", "gmloader.json"]
 engine_log    = "maldita.log"          # scripts/mister_run.sh pulls this name
-ready_pattern = "fabric bring-up"
-fail_pattern  = "fabric bring-up SOFT-FAILED"
+ready_pattern = "EGL renderer: Pinedra GPU ES2"   # gmloader-next present_egl, after eglMakeCurrent
 test_env      = "$MH_GAMEDIR/bench.env" # scripts/mister_run.sh stages diag knobs here
-osd_reset     = 19                     # CONF_STR "TJ,Reset;" (fpga/Maldita.sv)
-env = { GMLOADER_BLITTER = "2", GMLOADER_RASTER = "mfgpu", LD_LIBRARY_PATH = "$MH_GAMEDIR/mesa:$MH_GAMEDIR" }
+osd_reset     = 25                     # release/pinedra-es2/confstr.txt "T[25],Reset;" (19 is the
+                                       # ES2 core's CRT flicker filter)
+mem_wc        = false                  # the driver maps the core's window itself
+extra         = "dist/launch-extra.sh"
+# GMLOADER_EGL_RENDERER: refuse to run on any other GL driver. The pinedra driver
+# itself already fails eglInitialize on a core that is not the ES2 profile's.
+env = { GMLOADER_PRESENT = "egl", GMLOADER_BLITTER = "0", GMLOADER_EGL_RENDERER = "Pinedra GPU ES2", LD_LIBRARY_PATH = "$MH_GAMEDIR/mesa:$MH_GAMEDIR", LIBGL_DRIVERS_PATH = "$MH_GAMEDIR/mesa", EGL_PLATFORM = "surfaceless", LIBGL_ALWAYS_SOFTWARE = "1", GALLIUM_DRIVER = "pinedra" }
 
 [scripts]
 required_files = [ ["mygame.apk", "extract the release zip over /media/fat again"],

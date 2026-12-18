@@ -1,0 +1,17 @@
+diff --git a/fpga/confstr/pinedra.txt b/fpga/confstr/pinedra.txt
+index e749475..b53c0ae 100644
+--- a/fpga/confstr/pinedra.txt
++++ b/fpga/confstr/pinedra.txt
+@@ -2,7 +2,11 @@
+ # fpga/mkconfstr.py turns it into cfgstr.mif. The lines the core reads stay at these bits in every
+ # game's core (doc/DISTRIBUTION.md, "The OSD"): a game's own lines use O[63:7], which the ARM reads
+ # in the control block (doc/CORE.md §6, 0x2010).
+-Pinedra;;
++Maldita Castilla;;
++-;
++# Maldita Castilla's standalone install: the main= hook (mister-hybrid-platform, osd_reset = 25)
++# restarts the game on this line's pulse, as status bit 19 did on the fabric core
++T[25],Reset;
+ -;
+ # Back to Pinedra Collection from a game of its (a player's idea, 2026-11-21): the line pulses
+ # status bit 63 and closes the OSD (main's R line); the core flips bit 63 of its trigger word

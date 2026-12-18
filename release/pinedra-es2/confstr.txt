@@ -1,0 +1,57 @@
+# The Pinedra core's name and OSD lines (hps_io's CONF_STR), one entry a line, joined as they are;
+# fpga/mkconfstr.py turns it into cfgstr.mif. The lines the core reads stay at these bits in every
+# game's core (doc/DISTRIBUTION.md, "The OSD"): a game's own lines use O[63:7], which the ARM reads
+# in the control block (doc/CORE.md §6, 0x2010).
+Maldita Castilla;;
+-;
+# Maldita Castilla's standalone install: the main= hook (mister-hybrid-platform, osd_reset = 25)
+# restarts the game on this line's pulse, as status bit 19 did on the fabric core
+T[25],Reset;
+-;
+# Back to Pinedra Collection from a game of its (a player's idea, 2026-11-21): the line pulses
+# status bit 63 and closes the OSD (main's R line); the core flips bit 63 of its trigger word
+# (doc/CORE.md §6, 0x2018), which the daemon watches while the game runs and then loads Pinedra
+# Collection's core, so the game ends as its core goes away. Shown only where the daemon set mask
+# bit 0 (Pinedra's games) and not bit 1 (Pinedra Collection itself); a program of someone else on
+# this core never sees it (main takes several H, h, D and d prefixes on one line)
+h0H1R[63],Quit to Pinedra Collection;
+h0H1-;
+# The Video page (core 1.5.0, 2026-11-30; doc/DISTRIBUTION.md, "The Video page"): the display
+# settings for every program on the core, saved by MiSTer under its core name (for SDK users too: the
+# CRT's size, the picture's position, everything the OSD has). For Pinedra Collection and its games
+# (mask bit 0) the lines are hidden and two say where they are: Collection's settings alone hold them,
+# Settings, Display, which stands for all of them; the daemon holds their values. Bits 2:1 to 6 as before; 7 Full screen (the framework reports no aspect ratio,
+# doc/FRAMEWORK_INTERFACE.md section 26); 12:8 and 17:13 the analog picture's position in steps of 2
+# pixels and of a line, two's complement (index 0 the centre, as the control block's 0x48,
+# doc/CORE.md §7); 24:20 the visible area, 100 % less the index (the driver reads it); 19:18 the
+# flicker filter (0x48 [17:16]'s values)
+P1,Video;
+h0P1-,Set in Pinedra Collection;
+h0P1-,(Settings: Display);
+H0P1-;
+H0P1O[7],Aspect ratio,Original,Full screen;
+H0P1-;
+H0P1O[2:1],Analog video,Auto,31 kHz (480p),15 kHz;
+H0P1O[4:3],15 kHz lines,Auto,Interlaced,Progressive;
+H0P1O[5],15 kHz refresh,60 Hz,50 Hz;
+H0P1O[6],VSync follows,HDMI,Analog video;
+H0P1-;
+H0P1O[12:8],CRT left/right,0,+2,+4,+6,+8,+10,+12,+14,+16,+18,+20,+22,+24,+26,+28,+30,-32,-30,-28,-26,-24,-22,-20,-18,-16,-14,-12,-10,-8,-6,-4,-2;
+H0P1O[17:13],CRT up/down,0,+1,+2,+3,+4,+5,+6,+7,+8,+9,+10,+11,+12,+13,+14,+15,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1;
+H0P1O[24:20],CRT visible area,100%,99%,98%,97%,96%,95%,94%,93%,92%,91%,90%,89%,88%,87%,86%,85%,84%,83%,82%,81%,80%;
+H0P1O[19:18],CRT flicker filter,Off,Light,Full;
+-;
+# the pad: MiSTer maps the eight of jn by itself, and past them the buttons named L2 R2 L3 R3 (Main's
+# joymapping.cpp, is_extended_button): the triggers and the sticks' presses with no "Define
+# buttons" (0.7.2; the triggers were ZL and ZR before, which Main does not know). joystick_0
+# [15:12] (the input bridge passes all 32 bits, the SDL driver buttons 8 to 11)
+J,A,B,X,Y,L,R,Select,Start,L2,R2,L3,R3;
+jn,A,B,X,Y,L,R,Select,Start;
+# no I line since 0.7.2, and since 0.7.3 Pinedra_MiSTer.sv asks for no info: the menu folder
+# appears with pinedra_setup, so nothing that could not start is in the menu
+# the core's version (SemVer, doc/DISTRIBUTION.md "Versions"): MAJOR for an interface a driver
+# must change for, MINOR for a new ability (its identity level, CORE.md §6), PATCH for fixes, a
+# new seed; release/pack.sh writes it into pinedra/VERSIONS. The core writes the same number into
+# its control block (doc/CORE.md §6, 0x58, from 1.1.0): rtl/core/core_top.sv's VER_MAJOR, VER_MINOR
+# and VER_PATCH, which fpga/mkconfstr.py compares with this line at every compile
+V,v1.6.3
